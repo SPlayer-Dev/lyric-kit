@@ -11,10 +11,11 @@ export const MAX_TIME = 60039999;
  */
 export const BRACKET_TIME_RE = /\[(\d+):(\d+)(?:[.:](\d{1,3}))?\]/g;
 
-/**
- * 匹配尖括号时间戳 <mm:ss> 及带 1~3 位小数的点号、冒号格式
- */
-export const ANGLE_TIME_RE = /<(\d+):(\d+)(?:[.:](\d{1,3}))?>([^<]*)/g;
+/** 匹配尖括号时间戳标签，不捕获歌词正文 */
+export const ANGLE_TIMESTAMP_RE = /<(\d+):(\d+)(?:[.:](\d{1,3}))?>/g;
+
+/** 匹配尖括号时间戳和后续文本，保留公开正则的捕获组 */
+export const ANGLE_TIME_RE = new RegExp(`${ANGLE_TIMESTAMP_RE.source}([^<]*)`, "g");
 
 /**
  * 将分、秒、毫秒字符串解析为毫秒数

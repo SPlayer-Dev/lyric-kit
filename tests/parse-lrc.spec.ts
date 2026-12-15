@@ -55,6 +55,17 @@ describe("parseLRC", () => {
     expect(lines[0].endTime).toBe(2600);
   });
 
+  it("增强 LRC 应保留普通尖括号文本和逐字时间", () => {
+    const { lines } = parseLyric("[00:01.00]<00:01.00>I <00:01.50><3 <00:02.00>you<00:02.50>");
+
+    expect(lines[0].words).toEqual([
+      { word: "I ", startTime: 1000, endTime: 1500 },
+      { word: "<3 ", startTime: 1500, endTime: 2000 },
+      { word: "you", startTime: 2000, endTime: 2500 },
+    ]);
+    expect(lines[0].endTime).toBe(2500);
+  });
+
   it("应解析标准 ESLyric 方括号逐字时间", () => {
     const text = `[00:10.00][00:10.00]你[00:10.50]好[00:11.00]世[00:11.50]界[00:12.00]`;
     const { lines } = parseLRC(text);

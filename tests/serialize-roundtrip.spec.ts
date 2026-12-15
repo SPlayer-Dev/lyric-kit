@@ -62,6 +62,18 @@ describe("增强 LRC 往返时间", () => {
     }
   });
 
+  it("导出增强 LRC 后重新解析应保留字面小于号", () => {
+    const { lines } = parseLRC("[00:01.00]I <3 you\n[00:03.00]a < b");
+    const texts = (output: string) =>
+      parseLRC(output).lines.map((line) => line.words.map((word) => word.word).join(""));
+
+    expect(texts(toEnhancedLRC(lines))).toEqual(["I <3 you", "a < b"]);
+    expect(texts(serializeLyric(lines, "elrc", { roundTrip: true }))).toEqual([
+      "I <3 you",
+      "a < b",
+    ]);
+  });
+
   it("保留词间间隙和空格，末词结束不被延长到下一行", () => {
     const first = makeLine("", "");
     first.words = [

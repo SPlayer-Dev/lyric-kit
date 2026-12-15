@@ -5,12 +5,9 @@ import { detectBackgroundLine, splitTrailingBackground } from "../utils/bg";
 import { applyLrcMetaTag, applyTimestampOffset, META_TAG_RE } from "../utils/meta";
 import { LAST_LINE_FALLBACK_MS } from "../utils/sync";
 import { getLineText } from "../utils/text";
-import { ANGLE_TIME_RE, BRACKET_TIME_RE, parseTime } from "../utils/timestamp";
+import { ANGLE_TIMESTAMP_RE, BRACKET_TIME_RE, parseTime } from "../utils/timestamp";
 import { pushCleanWord } from "../utils/word";
 import { isLineTimed, markLineTimed } from "./timing";
-
-/** 检测尖括号逐字标签 */
-const HAS_ANGLE_TAGS = /<\d+:\d+/;
 
 /**
  * 提取行首连续的方括号时间戳
@@ -36,13 +33,14 @@ const extractHeaderTimes = (line: string): { times: number[]; textStart: number 
  * @returns 单词数组，非尖括号逐字格式时返回 null
  */
 const parseAngleWordTags = (content: string): LyricWord[] | null => {
-  if (!HAS_ANGLE_TAGS.test(content)) return null;
-  ANGLE_TIME_RE.lastIndex = 0;
+  const tags = content.matchAll(ANGLE_TIMESTAMP_RE);
   const words: LyricWord[] = [];
-  let match: RegExpExecArray | null;
-  while ((match = ANGLE_TIME_RE.exec(content)) !== null) {
-    const startTime = parseTime(match[1], match[2], match[3] ?? "0");
-    const wordText = match[4];
+  let current = tags.next();
+  while (!current.done) {
+    const tag = current.value;
+    current = tags.next();
+    const startTime = parseTime(tag[1], tag[2], tag[3] ?? "0");
+    const wordText = content.slice(tag.index + tag[0].length, current.value?.index);
     if (!wordText) {
       const lastWord = words[words.length - 1];
       if (lastWord && startTime >= lastWord.startTime) lastWord.endTime = startTime;
